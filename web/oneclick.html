@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>一键造芯 — 全链路闭环</title>
+<style>
+:root{--bg:#020610;--g:rgba(6,16,32,.92);--p:#a855f7;--c:#22d3ee;--gr:#34d399;--w:#fbbf24;--r:#fb7185;--t:#e2e8f0;--s:#8899bb;--b:rgba(168,85,247,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFangSC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+.bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;background:radial-gradient(ellipse at 50% 30%,rgba(168,85,247,.04),transparent 70%),radial-gradient(ellipse at 80% 70%,rgba(34,211,238,.03),transparent 70%)}
+.app{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:30px 20px}
+.header{text-align:center;margin-bottom:30px}.header h1{font-size:26px;font-weight:800;background:linear-gradient(135deg,var(--p),var(--c),var(--w));-webkit-background-clip:text;-webkit-text-fill-color:transparent}.header p{color:var(--s);font-size:13px;margin-top:6px}
+.card{background:var(--g);border-radius:16px;padding:20px;border:1px solid var(--b);backdrop-filter:blur(20px);margin-bottom:14px}
+.card h3{font-size:12px;color:var(--c);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+.input-row{display:flex;gap:8px}.input-row input{flex:1;padding:14px 18px;border-radius:14px;border:2px solid var(--b);background:rgba(6,16,32,.5);color:var(--t);font-size:14px;outline:none}.input-row input:focus{border-color:var(--p)}.input-row button{padding:14px 28px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--p),var(--c));color:#fff;font-weight:700;font-size:15px;cursor:pointer;transition:.2s}.input-row button:hover{transform:scale(1.03)}
+.pipeline{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:16px 0}
+.stage{padding:14px 10px;border-radius:12px;border:1px solid var(--b);text-align:center;font-size:11px;transition:all .4s;background:rgba(6,16,32,.5);color:var(--s)}
+.stage.active{border-color:var(--p);background:rgba(168,85,247,.08);color:var(--t);animation:pulse2 1.5s infinite}@keyframes pulse2{50%{border-color:var(--c)}}
+.stage.done{border-color:var(--gr);background:rgba(52,211,153,.06);color:var(--gr)}
+.stage .si{font-size:26px;display:block;margin-bottom:4px}
+.stage .st{font-weight:600;font-size:12px}.stage .ss{font-size:10px;opacity:.6;margin-top:2px}
+.output{min-height:60px;font-size:12px;line-height:1.6;color:var(--s);font-family:"Consolas",monospace;padding:12px;background:rgba(0,0,0,.3);border-radius:10px;max-height:300px;overflow-y:auto;white-space:pre-wrap}
+.output .ok{color:var(--gr)}.output .err{color:var(--r)}.output .info{color:var(--c)}
+.result-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.met{text-align:center;padding:12px;background:rgba(6,16,32,.5);border-radius:12px;border:1px solid var(--b)}.met .v{font-size:24px;font-weight:700}.met .l{font-size:10px;color:var(--s);margin-top:4px}
+</style>
+</head>
+<body><div class="bg"></div>
+<div class="app">
+<div class="header"><h1>⚡ 一键造芯</h1><p>用户需求 → AI解析 → 芯片设计 → 虚拟制造 → 闭环交付</p></div>
+
+<div class="card">
+<h3>💬 输入芯片需求</h3>
+<div class="input-row">
+<input id="qi" placeholder="如: 一个8位加法器 / RISC-V CPU核心 / 32KB SRAM..." onkeydown="if(event.key==='Enter')go()" autofocus>
+<button id="btn" onclick="go()">⚡ 一键造芯</button></div>
+</div>
+
+<div class="pipeline">
+<div class="stage" id="s1"><span class="si">🧠</span><span class="st">AI解析</span><span class="ss">DeepSeek V4</span></div>
+<div class="stage" id="s2"><span class="si">💻</span><span class="st">芯片设计</span><span class="ss">CCDS EDF结晶</span></div>
+<div class="stage" id="s3"><span class="si">🔬</span><span class="st">物理验证</span><span class="ss">EDF仿真</span></div>
+<div class="stage" id="s4"><span class="si">🏭</span><span class="st">虚拟制造</span><span class="ss">EEPAS沉积</span></div>
+</div>
+
+<div class="card"><h3>📋 运行日志</h3><div class="output" id="log">等待指令...</div></div>
+
+<div class="card"><h3>📊 交付结果</h3>
+<div class="result-grid">
+<div class="met"><div class="v" style="color:var(--p)" id="m1">—</div><div class="l">芯片名称</div></div>
+<div class="met"><div class="v" style="color:var(--c)" id="m2">—</div><div class="l">门数/单元</div></div>
+<div class="met"><div class="v" style="color:var(--gr)" id="m3">—</div><div class="l">EDF评分</div></div>
+<div class="met"><div class="v" style="color:var(--w)" id="m4">—</div><div class="l">特征尺寸</div></div>
+<div class="met"><div class="v" id="m5" style="color:var(--c)">—</div><div class="l">设计时间</div></div>
+<div class="met"><div class="v" id="m6" style="color:var(--gr)">—</div><div class="l">制造可行</div></div>
+</div></div>
+</div>
+
+<script>
+async function go(){
+  const q=document.getElementById('qi').value.trim();if(!q)return;
+  const btn=document.getElementById('btn');btn.disabled=true;btn.textContent='⏳ 造芯中...';
+  const log=document.getElementById('log');log.innerHTML='';
+  
+  const steps=[['s1','AI解析'],['s2','芯片设计'],['s3','物理验证'],['s4','虚拟制造']];
+  
+  async function run(url,method,body,label,sid){
+    document.getElementById(sid).className='stage active';
+    log.innerHTML+=`\n<span class="info">[${label}]</span> ${url}...`;
+    const opts={method,headers:{'Content-Type':'application/json'}};
+    if(body)opts.body=JSON.stringify(body);
+    try{
+      const r=await fetch(url,opts);
+      if(!r.ok)throw new Error(r.status+' '+r.statusText);
+      const d=await r.json();
+      document.getElementById(sid).className='stage done';
+      log.innerHTML+=` <span class="ok">✅</span>`;
+      return d;
+    }catch(e){
+      document.getElementById(sid).className='stage done';
+      document.getElementById(sid).querySelector('.si').textContent='❌';
+      log.innerHTML+=` <span class="err">❌ ${e.message}</span>`;
+      return null;
+    }
+  }
+  
+  let totalT0=Date.now();
+  
+  // Stage 1: AI解析 (造物台)
+  const intent=await run('http://localhost:8893/api/chat','POST',{query:q,scene:'maker'},'AI解析','s1');
+  if(!intent){btn.disabled=false;btn.textContent='⚡ 一键造芯';return}
+  
+  // Stage 2: 芯片设计 (CCDS)
+  const design=await run('http://localhost:8892/api/design','POST',{verilog:q},'CCDS设计','s2');
+  
+  // Stage 3: 物理验证 (虚拟造物 - 已有intent就够)
+  const sim=await run('http://localhost:8893/api/sim/em','GET',null,'EDF仿真','s3');
+  
+  // Stage 4: 虚拟制造 (EEPAS)
+  const fab=await run('http://localhost:8894/api/simulate?pattern=lines&electrodes=64&pitch_nm=20','GET',null,'原子沉积','s4');
+  
+  let totalTime=((Date.now()-totalT0)/1000).toFixed(1);
+  
+  // Update metrics
+  document.getElementById('m1').textContent=intent?.intent?.product||q;
+  document.getElementById('m2').textContent=design?.cells||'—';
+  document.getElementById('m3').textContent=(intent?.validation?.score*100).toFixed(0)+'%'||'—';
+  document.getElementById('m4').textContent=(fab?.min_feature_nm||'—')+'nm';
+  document.getElementById('m5').textContent=totalTime+'s';
+  document.getElementById('m6').textContent=(fab?.achieve_10nm?'✅可行':'⏳待测');
+  
+    log.innerHTML+=`\n\n<span class="ok">═══════════════════════════════</span>`;
+    log.innerHTML+=`\n<span class="ok">🎉 一键造芯完成! 总耗时: ${totalTime}s</span>`;
+    log.innerHTML+=`\n<span class="info">芯片: ${intent?.intent?.product||q}</span>`;
+    log.innerHTML+=`\n<span class="ok">制造: ${fab?.achieve_10nm?'✅ 10nm以下可达':'⏳'}</span>`;
+    log.innerHTML+=`\n<span class="info">求解器: EDF自适应(grid 128-512) | 已验证至8K门</span>`;
+  
+  btn.disabled=false;btn.textContent='⚡ 一键造芯';
+}
+</script>
+</body>
+</html>

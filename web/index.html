@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>EEPAS — 全EDF电极阵列芯片生产系统</title>
+<style>
+:root{--bg:#020612;--card:rgba(8,18,36,.9);--purple:#a855f7;--cyan:#22d3ee;--green:#34d399;--red:#fb7185;--gold:#fbbf24;--text:#e2e8f0;--sub:#8899bb;--border:rgba(168,85,247,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFangSC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 30% 20%,rgba(168,85,247,.03),transparent 60%),radial-gradient(ellipse at 70% 80%,rgba(34,211,238,.03),transparent 60%)}
+.app{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:20px}
+.tb{background:var(--card);border-radius:16px;padding:16px 24px;display:flex;align-items:center;gap:12px;margin-bottom:20px;border:1px solid var(--border);backdrop-filter:blur(20px)}
+.logo{font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--purple),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.badge{font-size:10px;padding:3px 10px;border-radius:20px;border:1px solid rgba(34,211,238,.2);color:var(--cyan)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+.card{background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--border);backdrop-filter:blur(20px)}
+.card h3{font-size:13px;color:var(--cyan);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
+.metric{text-align:center;padding:12px}.metric .v{font-size:28px;font-weight:700}.metric .l{font-size:11px;color:var(--sub);margin-top:4px}
+.purple{color:var(--purple)}.cyan{color:var(--cyan)}.green{color:var(--green)}.gold{color:var(--gold)}
+
+.table{width:100%;font-size:12px;border-collapse:collapse}
+.table th{text-align:left;padding:8px 6px;color:var(--sub);font-weight:500;border-bottom:1px solid var(--border)}
+.table td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.02)}
+.table .ok{color:var(--green)}.table .warn{color:var(--gold)}
+
+canvas{border-radius:12px;border:1px solid var(--border)}
+.controls{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.controls button,.controls select{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:rgba(8,18,36,.6);color:var(--text);font-size:12px;cursor:pointer}
+.controls button:hover{border-color:var(--purple)}
+.controls button.run{background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(34,211,238,.15));border-color:var(--purple);font-weight:600}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.c-item{padding:8px;font-size:11px}.c-item .cl{color:var(--sub)}.c-item .cv{font-weight:600}
+.footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
+</style>
+</head>
+<body><div class="bg"></div>
+<div class="app">
+<header class="tb">
+<div class="logo">EEPAS 全EDF电极阵列</div><div class="badge">j=1.6065</div>
+<div class="badge" style="border-color:rgba(168,85,247,.2);color:var(--purple)">颠覆光刻</div>
+<span style="margin-left:auto;font-size:11px;color:var(--green)" id="status">● 在线</span>
+</header>
+
+<div class="grid">
+<div class="card"><h3>🔬 分辨率扫描</h3>
+<table class="table"><thead><tr><th>电极世代</th><th>间距(nm)</th><th>特征尺寸(nm)</th><th>超分辨</th><th>10nm</th></tr></thead><tbody id="sweepBody"><tr><td colspan="5">加载中...</td></tr></tbody></table>
+</div>
+
+<div class="card"><h3>⚡ 吞吐量分析</h3>
+<table class="table"><thead><tr><th>电极数</th><th>覆盖率</th><th>步进数</th><th>吞吐量</th><th>可行</th></tr></thead><tbody id="tputBody"><tr><td colspan="5">加载中...</td></tr></tbody></table>
+</div>
+
+<div class="card"><h3>📊 EDF vs EUV</h3>
+<div class="compare-grid" id="compBody"><div>加载中...</div></div>
+</div>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+<h3>🎨 全链路仿真画布</h3>
+<div class="controls">
+<select id="pattern" onchange="runSim()"><option value="lines">线条</option><option value="checker">棋盘</option><option value="dot">点阵</option><option value="block">方块</option></select>
+<select id="pitch" onchange="runSim()"><option value="100">100nm间距</option><option value="50">50nm</option><option value="20" selected>20nm</option><option value="10">10nm</option><option value="5">5nm</option></select>
+<select id="elec" onchange="runSim()"><option value="32">32×32</option><option value="64" selected>64×64</option><option value="128">128×128</option></select>
+<button class="run" onclick="runSim()">▶ 仿真</button>
+</div>
+<canvas id="simCanvas" width="500" height="500"></canvas>
+<div style="font-size:11px;color:var(--sub);margin-top:8px" id="simInfo">点击仿真开始</div>
+</div>
+
+<div class="footer">EEPAS · j=1.6065 · 原子直接沉积 · 软件定义芯片制造 · 端口 8894</div>
+</div>
+
+<script>
+const API='/api';
+
+async function loadAll(){
+  try{
+    const sweep=await(await fetch(API+'/sweep')).json();
+    document.getElementById('sweepBody').innerHTML=Object.entries(sweep).map(([k,v])=>`<tr><td>${k}</td><td>${v.pitch_nm.toFixed(0)}</td><td class="${v.achieve_10nm?'ok':'warn'}">${v.min_feature_nm.toFixed(1)}</td><td>${v.super_resolution.toFixed(1)}x</td><td class="${v.achieve_10nm?'ok':'warn'}">${v.achieve_10nm?'✅':'⚠️'}</td></tr>`).join('');
+    
+    const tputs=await Promise.all([64,1024,16384,1000000].map(async n=>{const r=await(await fetch(API+'/throughput?electrodes='+n)).json();return{...r,n}}));
+    document.getElementById('tputBody').innerHTML=tputs.map(t=>`<tr><td>${t.n.toLocaleString()}</td><td>${t.coverage_per_step.toFixed(2)}%</td><td>${t.steps_for_full_wafer}</td><td>~${t.estimated_tput_wph}wph</td><td class="${t.is_practical?'ok':'warn'}">${t.is_practical?'✅':'⚠️'}</td></tr>`).join('');
+    
+    const comp=await(await fetch(API+'/compare')).json();
+    const eu=comp['工艺对比']['ASML EUV'];const ed=comp['工艺对比']['EDF电极阵列'];
+    document.getElementById('compBody').innerHTML=`<div class="c-item"><strong>ASML EUV</strong><br><span class="cl">分辨率:</span><span class="cv">${eu['分辨率']}</span><br><span class="cl">成本:</span><span class="cv">${eu['设备成本']}</span><br><span class="cl">功耗:</span><span class="cv">${eu['功耗']}</span></div><div class="c-item"><strong>EDF电极阵列</strong><br><span class="cl">原理:</span><span class="cv">${ed['原理']}</span><br><span class="cl">成本:</span><span class="cv">${ed['设备成本']}</span><br><span class="cl">功耗:</span><span class="cv">${ed['功耗']}</span></div>`;
+  }catch(e){console.error(e)}
+}
+
+async function runSim(){
+  const p=document.getElementById('pattern').value;
+  const pitch=document.getElementById('pitch').value;
+  const elec=document.getElementById('elec').value;
+  try{
+    const r=await(await fetch(API+'/simulate?pattern='+p+'&electrodes='+elec+'&pitch_nm='+pitch)).json();
+    const heat=r.deposition_heatmap;
+    const canvas=document.getElementById('simCanvas');
+    const ctx=canvas.getContext('2d');
+    const s=heat.length,cs=canvas.width/s;
+    for(let i=0;i<s;i++)for(let j=0;j<s;j++){
+      const v=heat[i]?.[j]||0;
+      ctx.fillStyle=v>0.5?`rgba(168,85,247,${v})`:v>0?`rgba(34,211,238,${v})`:'rgba(0,0,0,0)';
+      ctx.fillRect(j*cs,i*cs,cs,cs);
+    }
+    document.getElementById('simInfo').innerHTML=`📐 ${r.pattern} · ${r.electrodes}×${r.electrodes}电极 · ${r.pitch_nm}nm间距 · 特征尺寸: <b>${r.min_feature_nm}nm</b> · 超分辨: ${r.super_resolution}x · 10nm: <b style="color:${r.achieve_10nm?'var(--green)':'var(--gold)'}">${r.achieve_10nm?'✅可行':'⚠️待优化'}</b>`;
+  }catch(e){console.error(e)}
+}
+
+loadAll();runSim();
+fetch(API+'/health').then(r=>r.json()).then(d=>{document.getElementById('status').innerHTML='● 在线 (j='+d.j+')'}).catch(()=>{document.getElementById('status').innerHTML='⚠ 离线'});
+</script>
+</body>
+</html>

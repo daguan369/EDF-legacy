@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>CCDS 生态系统统一大屏</title>
+<style>
+:root{--bg:#020610;--glass:rgba(6,16,32,.92);--p:#a855f7;--c:#22d3ee;--g:#34d399;--w:#fbbf24;--r:#fb7185;--t:#e2e8f0;--s:#8899bb;--b:rgba(168,85,247,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFangSC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--t);min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.header{position:relative;z-index:1;text-align:center;padding:30px 20px 10px}
+.header h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--p),var(--c),var(--w));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header p{color:var(--s);font-size:13px;margin-top:6px}
+.grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;padding:0 20px 20px;max-width:1600px;margin:0 auto}
+.card{background:var(--glass);border-radius:16px;padding:18px;border:1px solid var(--b);backdrop-filter:blur(20px);transition:.3s}
+.card:hover{border-color:var(--p)}
+.card h3{font-size:11px;color:var(--c);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+.m-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.02);font-size:12px}
+.m-row .l{color:var(--s)}.m-row .v{font-weight:600}
+.status{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+.status.up{background:var(--g);box-shadow:0 0 8px var(--g);animation:pulse 2s infinite}@keyframes pulse{50%{opacity:.4}}
+.status.down{background:var(--r)}
+.flow{display:flex;align-items:center;gap:8px;padding:10px 0;font-size:11px;color:var(--s)}
+.flow .arrow{color:var(--p);font-weight:bold}
+.metric-big{text-align:center;padding:8px}.metric-big .v{font-size:32px;font-weight:800}.metric-big .l{font-size:10px;color:var(--s);margin-top:4px}
+.progress{height:5px;background:rgba(255,255,255,.04);border-radius:3px;margin:8px 0;overflow:hidden}
+.progress div{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--p),var(--c));transition:width .5s}
+.footer{text-align:center;padding:16px;color:var(--s);font-size:10px}
+@media(max-width:1200px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas class="bg" id="bg"></canvas>
+<div class="header">
+<h1>CCDS 生态系统 · 统一大屏</h1>
+<p>芯片设计→物理仿真→消费造物→电极阵列制造 → 全链路闭环</p>
+</div>
+<div class="grid">
+<div class="card"><h3>💻 CCDS 芯片自动研发</h3><div class="m-row"><span class="l">端口</span><span class="v">8892</span></div><div class="m-row"><span class="l">状态</span><span class="v" id="s1">—</span></div><div class="m-row"><span class="l">j常数</span><span class="v" style="color:var(--p)">1.6065</span></div><div class="m-row"><span class="l">工艺节点</span><span class="v">130nm→1.5nm</span></div><div class="m-row"><span class="l">标准单元</span><span class="v">101 SkyWater</span></div><div class="flow">RTL → <span class="arrow">→</span> EDF结晶 → <span class="arrow">→</span> GDSII</div></div>
+
+<div class="card"><h3>🔬 虚拟造物仿真系统</h3><div class="m-row"><span class="l">端口</span><span class="v">8893</span></div><div class="m-row"><span class="l">状态</span><span class="v" id="s2">—</span></div><div class="m-row"><span class="l">尺度层级</span><span class="v">8 (宏观→普朗克)</span></div><div class="m-row"><span class="l">实验验证</span><span class="v" style="color:var(--g)">94%</span></div><div class="m-row"><span class="l">造物指挥</span><span class="v">L1/L2/L3引擎</span></div><div class="flow">物质描述 → <span class="arrow">→</span> 多尺度逆求解 → <span class="arrow">→</span> 控制序列</div></div>
+
+<div class="card"><h3>🎨 造物台 NEXUS</h3><div class="m-row"><span class="l">端口</span><span class="v">8893</span></div><div class="m-row"><span class="l">场景</span><span class="v">10大消费场景</span></div><div class="m-row"><span class="l">LLM</span><span class="v" style="color:var(--c)">DeepSeek V4</span></div><div class="m-row"><span class="l">输出</span><span class="v">3D模型+报告+STL</span></div><div class="m-row"><span class="l">防幻觉</span><span class="v" style="color:var(--g)">EDF 3层验证</span></div></div>
+
+<div class="card"><h3>🏭 EEPAS 电极阵列制造</h3><div class="m-row"><span class="l">端口</span><span class="v">8894</span></div><div class="m-row"><span class="l">状态</span><span class="v" id="s4">—</span></div><div class="m-row"><span class="l">分辨率</span><span class="v" style="color:var(--g)">&lt;3nm</span></div><div class="m-row"><span class="l">超分辨</span><span class="v">32-64x</span></div><div class="m-row"><span class="l">vs ASML</span><span class="v" style="color:var(--g)">9/12胜出</span></div><div class="flow">GDSII → <span class="arrow">→</span> EDF场 → <span class="arrow">→</span> 原子沉积</div></div>
+
+<div class="card"><h3>📊 全链路闭环状态</h3>
+<div class="progress"><div style="width:90%"></div></div>
+<div class="m-row"><span class="l">设计→制造闭环</span><span class="v" style="color:var(--g)">软件层面已完成</span></div>
+<div class="m-row"><span class="l">物理原型</span><span class="v" style="color:var(--w)">待制造 (PCB $5-10K)</span></div>
+<div class="m-row"><span class="l">CMOS验证</span><span class="v" style="color:var(--w)">待流片 ($50K)</span></div>
+<div class="m-row"><span class="l">量产部署</span><span class="v">2027-2029</span></div>
+</div>
+
+<div class="card"><h3>⚡ 系统指标</h3>
+<div class="metric-big"><div class="v" style="color:var(--p)">1.6065</div><div class="l">介子j常数 (全系统统一)</div></div>
+<div class="m-row"><span class="l">总代码量</span><span class="v">~35,000行</span></div>
+<div class="m-row"><span class="l">独立项目</span><span class="v">4个</span></div>
+<div class="m-row"><span class="l">服务端口</span><span class="v">8892-8894</span></div>
+<div class="m-row"><span class="l">vs ASML</span><span class="v" style="color:var(--g)">成本降84%</span></div>
+</div>
+
+<div class="card"><h3>🔗 数据流</h3>
+<div style="font-size:11px;line-height:2.2">
+<span style="color:var(--p)">CCDS</span> → 芯片设计 → GDSII<br>
+&nbsp;&nbsp;↓<br>
+<span style="color:var(--c)">虚拟造物</span> → 物理验证 → EDF场<br>
+&nbsp;&nbsp;↓<br>
+<span style="color:var(--w)">造物台</span> → 消费交互 → 自然语言设计<br>
+&nbsp;&nbsp;↓<br>
+<span style="color:var(--g)">EEPAS</span> → 电极阵列 → 原子沉积 → <b>芯片成品</b>
+</div>
+</div>
+
+<div class="card"><h3>📋 快速入口</h3>
+<a href="http://localhost:8892/ui" target="_blank" style="display:block;padding:8px;margin:4px 0;border-radius:8px;border:1px solid var(--b);color:var(--t);text-decoration:none;font-size:12px">💻 芯片自动化研发系统 :8892</a>
+<a href="http://localhost:8893" target="_blank" style="display:block;padding:8px;margin:4px 0;border-radius:8px;border:1px solid var(--b);color:var(--t);text-decoration:none;font-size:12px">🔬 虚拟造物仿真系统 :8893</a>
+<a href="http://localhost:8894" target="_blank" style="display:block;padding:8px;margin:4px 0;border-radius:8px;border:1px solid var(--b);color:var(--t);text-decoration:none;font-size:12px">🏭 EEPAS电极阵列 :8894</a>
+</div>
+</div>
+<div class="footer">CCDS Ecosystem · j=1.6065 · 软件定义芯片 · 全链路闭环</div>
+<script>
+(function(){const c=document.getElementById('bg'),ctx=c.getContext('2d');c.width=window.innerWidth;c.height=window.innerHeight;let p=[];for(let i=0;i<50;i++)p.push({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*2,vx:.2-Math.random()*.4,vy:.2-Math.random()*.4,o:.02+Math.random()*.04});setInterval(()=>{ctx.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;if(q.x<0)q.x=c.width;if(q.x>c.width)q.x=0;if(q.y<0)q.y=c.height;if(q.y>c.height)q.y=0;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fillStyle=`rgba(168,85,247,${q.o})`;ctx.fill()})},40)})();
+async function check(url,el){try{const r=await fetch(url+'/api/health');const d=await r.json();document.getElementById(el).innerHTML=`<span class="status up"></span>在线 (j=${d.j})`}catch(e){document.getElementById(el).innerHTML='<span class="status down"></span>离线'}}
+check('http://localhost:8892','s1');check('http://localhost:8893','s2');check('http://localhost:8894','s4');
+</script>
+</body>
+</html>

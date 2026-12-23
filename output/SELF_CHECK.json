@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-23_201621",
+  "checks": [
+    {
+      "check": "电压矩阵非零电极",
+      "value": 1756,
+      "min": 10,
+      "pass": true
+    },
+    {
+      "check": "GDSII文件存在",
+      "value": "38768B",
+      "min": ">0",
+      "pass": true
+    },
+    {
+      "check": "BOM总金额",
+      "value": "¥62,320",
+      "max": 150000,
+      "pass": true
+    },
+    {
+      "check": "电极电压矩阵尺寸",
+      "value": "64×64",
+      "expected": "64×64",
+      "pass": true
+    },
+    {
+      "check": "电极间距 5µm L/S PCB 可制造",
+      "value": "5µm",
+      "min_pcb": "≥50µm（常规 FR-4）",
+      "pass": false,
+      "note": "需硅/玻璃或先进封装基板，非常规 PCB"
+    },
+    {
+      "check": "GDSII 为合法二进制流",
+      "value": "00060002",
+      "expected": "00060002",
+      "pass": true
+    }
+  ],
+  "all_pass": false,
+  "verdict": "⚠️ 含已知限制：原型交付包，不可直接用于流片/量产（见 PHYSICS_AND_DATA_CORRECTIONS.md）",
+  "deliverables": [
+    "adder8bit.gds",
+    "adder8bit_layout.csv",
+    "BOM.json",
+    "electrode_voltage_64x64.csv",
+    "MANUFACTURING_SPEC.md",
+    "SELF_CHECK.json",
+    "TEST_PLAN.md",
+    "voltage_config.json"
+  ]
+}

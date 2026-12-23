@@ -1,0 +1,165 @@
+{
+  "project": "EEPAS PCB原型 v1.0",
+  "date": "2026-12-23_201621",
+  "estimated_total_rmb": "¥62,320",
+  "categories": [
+    {
+      "category": "PCB制造",
+      "supplier": "嘉立创 / PCBWay",
+      "items": [
+        {
+          "part": "64×64电极阵列PCB",
+          "spec": "FR-4, 5μm L/S, ENIG沉金, 4层",
+          "qty": 5,
+          "unit_price": 1500,
+          "total": 7500,
+          "note": "含备品"
+        },
+        {
+          "part": "驱动板PCB",
+          "spec": "FR-4, 4层, 阻抗控制",
+          "qty": 3,
+          "unit_price": 300,
+          "total": 900
+        }
+      ]
+    },
+    {
+      "category": "驱动芯片",
+      "supplier": "Mouser / 得捷",
+      "items": [
+        {
+          "part": "AD5370BSTZ",
+          "spec": "40通道 16位 DAC, SPI",
+          "qty": 2,
+          "unit_price": 180,
+          "total": 360,
+          "alt": "AD5370"
+        },
+        {
+          "part": "STM32H743ZIT6",
+          "spec": "ARM Cortex-M7, 480MHz",
+          "qty": 1,
+          "unit_price": 80,
+          "total": 80
+        },
+        {
+          "part": "LTC2656",
+          "spec": "8通道 16位 DAC, SPI",
+          "qty": 8,
+          "unit_price": 60,
+          "total": 480,
+          "alt": "LTC2656"
+        }
+      ]
+    },
+    {
+      "category": "真空腔体",
+      "supplier": "科晶 / 沈阳科仪",
+      "items": [
+        {
+          "part": "真空腔体",
+          "spec": "304不锈钢, 200×200×150mm, KF25法兰",
+          "qty": 1,
+          "unit_price": 8000,
+          "total": 8000
+        },
+        {
+          "part": "旋片真空泵",
+          "spec": "抽速4L/s, 极限5×10⁻²Pa",
+          "qty": 1,
+          "unit_price": 4000,
+          "total": 4000,
+          "alt": "VRD-4"
+        },
+        {
+          "part": "真空计",
+          "spec": "皮拉尼+冷阴极, 10⁵-10⁻⁷Pa",
+          "qty": 1,
+          "unit_price": 3000,
+          "total": 3000
+        }
+      ]
+    },
+    {
+      "category": "蒸发源",
+      "supplier": "中诺新材 / 科晶",
+      "items": [
+        {
+          "part": "热蒸发舟",
+          "spec": "钨舟, 金丝蒸发",
+          "qty": 10,
+          "unit_price": 50,
+          "total": 500
+        },
+        {
+          "part": "金丝 (99.99%)",
+          "spec": "Φ0.2mm, 1g/卷",
+          "qty": 5,
+          "unit_price": 800,
+          "total": 4000
+        },
+        {
+          "part": "直流电源",
+          "spec": "30V/10A, 蒸发加热",
+          "qty": 1,
+          "unit_price": 1500,
+          "total": 1500
+        }
+      ]
+    },
+    {
+      "category": "定位系统",
+      "supplier": "Thorlabs / 卓立汉光",
+      "items": [
+        {
+          "part": "XYZ纳米定位台",
+          "spec": "行程25mm, 闭环分辨率<5nm",
+          "qty": 1,
+          "unit_price": 15000,
+          "total": 15000,
+          "alt": "P-611.3"
+        },
+        {
+          "part": "压电控制器",
+          "spec": "3通道, 闭环PID",
+          "qty": 1,
+          "unit_price": 5000,
+          "total": 5000
+        }
+      ]
+    },
+    {
+      "category": "其他",
+      "items": [
+        {
+          "part": " Keithley 2450源表",
+          "spec": "已有机房设备",
+          "qty": 1,
+          "unit_price": 0,
+          "total": 0,
+          "note": "借用"
+        },
+        {
+          "part": "AFM/SEM检测",
+          "spec": "外包, 按次收费",
+          "qty": 5,
+          "unit_price": 2000,
+          "total": 10000,
+          "note": "预算5次"
+        },
+        {
+          "part": "连接线缆+接头",
+          "spec": "BNC/KF25/高温线",
+          "qty": 1,
+          "unit_price": 2000,
+          "total": 2000
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "DAC 通道数仅 144（2×AD5370 40ch + 8×LTC2656 8ch），目标 64×64=4096 电极需约 28.4× 通道扩展；本原型仅能驱动 144 通道子集。",
+    "5µm L/S 的 64×64 电极阵列无法用常规 FR-4 PCB 工艺制造（常规 ≥50µm），需硅/玻璃基板或先进封装基板；此处仅作原型预算。"
+  ]
+}
